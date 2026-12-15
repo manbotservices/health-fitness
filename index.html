@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health &amp; Fitness — Live Demo | ManBot</title>
+<meta name="description" content="ManBot Health & Fitness: nutrition, medical reminders, and customizable fitness tracking with goals and progress — runs locally on your device.">
+<style>
+:root{--navy:#0b1f4a;--navy2:#14306e;--red:#a6192e;--red2:#c1273f;--gold:#f2c14e;--ink:#fff;--muted:#cfe0ff;--line:rgba(255,255,255,.35);--green:#2fbf71}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--red);color:var(--ink);line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px 40px}
+header{background:var(--navy);border-bottom:3px solid var(--gold)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;max-width:640px;margin:0 auto}
+.brand{font-weight:900;font-size:1.6rem;color:#fff}.brand span{color:#7db3ff}
+.nav a{color:var(--gold);text-decoration:none;font-weight:700;font-size:.9rem}
+.hero{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,var(--navy),var(--navy2));border:2px solid #fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hero img{width:92px;height:auto;border-radius:12px;flex:none}
+.hero h1{font-size:1.7rem;line-height:1.15}
+.hero p{color:var(--muted);font-size:.95rem;margin-top:6px}
+.price{display:inline-block;margin-top:10px;background:var(--gold);color:var(--navy);font-weight:900;padding:6px 14px;border-radius:999px}
+.stars{text-align:center;color:#fff;letter-spacing:6px;margin:4px 0 12px}
+.tile{background:linear-gradient(160deg,var(--navy2),var(--navy));border:2px solid #fff;border-radius:16px;margin:12px 0;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.acc-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:none;border:none;color:#fff;font:inherit;font-weight:900;font-size:1.15rem;text-align:left;padding:16px;cursor:pointer}
+.acc-head .chev{color:var(--gold);transition:transform .2s;flex:none}
+.acc-head[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.acc-head small{display:block;font-weight:600;color:var(--muted);font-size:.82rem;margin-top:2px}
+.acc-body{display:none;padding:0 16px 16px}
+.acc-body.open{display:block}
+.sub{border:1.5px solid var(--line);border-radius:12px;margin:10px 0;background:rgba(255,255,255,.06)}
+.sub .acc-head{font-size:1rem;padding:13px 14px}
+.sub .acc-body{padding:0 14px 14px}
+label{display:block;font-weight:700;font-size:.88rem;color:var(--gold);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:2px solid var(--line);font:inherit;background:#fff;color:#14213d}
+input.invalid{border-color:#ff5a5a;outline:2px solid #ff5a5a}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-block;background:var(--red2);color:#fff;border:2px solid #fff;border-radius:12px;padding:11px 16px;font:inherit;font-weight:900;cursor:pointer;margin-top:10px;text-align:center;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ghost{background:transparent;color:#fff}
+.btn.small{padding:7px 12px;font-size:.88rem;margin-top:6px}
+.btn:active{transform:scale(.98)}
+.feedback{font-weight:700;font-size:.9rem;margin-top:8px;min-height:1.2em}
+.feedback.ok{color:#7dffb0}.feedback.err{color:#ffb3b3}
+.bar{height:16px;background:rgba(255,255,255,.18);border:1.5px solid #fff;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green));width:0;transition:width .3s}
+.stat{display:flex;justify-content:space-between;font-weight:800}
+.stat span:last-child{color:var(--gold)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;margin:8px 0;background:rgba(255,255,255,.07)}
+.item b{display:block}.item small{color:var(--muted)}
+.item.done{opacity:.75}.item.done b{text-decoration:line-through}
+.check{flex:none;width:44px;height:44px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;font-size:1.2rem;cursor:pointer}
+.check.on{background:var(--green)}
+.del{flex:none;background:none;border:none;color:#ffb3b3;font-size:1.1rem;cursor:pointer;padding:6px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
+.day{text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:7px 2px;font-size:.78rem;font-weight:700}
+.day b{display:block;font-size:1rem}
+.day.today{background:var(--gold);color:var(--navy);border-color:#fff}
+.log{font-size:.9rem;color:var(--muted);margin-top:8px}
+.log div{padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.25)}
+.disclaimer{background:rgba(0,0,0,.25);border:1.5px dashed var(--gold);border-radius:12px;padding:13px 15px;font-size:.9rem;margin:14px 0}
+.trust{background:var(--navy);border:2px solid var(--gold);border-radius:16px;padding:16px;text-align:center;margin:18px 0}
+.trust b{color:var(--gold);letter-spacing:1px}
+.trust p{color:var(--muted);font-size:.9rem;margin-top:6px}
+footer{text-align:center;color:#ffd9de;font-size:.88rem;padding:10px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls .btn{flex:1}
+@media(max-width:420px){.hero h1{font-size:1.4rem}.hero img{width:72px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">Man<span>Bot</span></div><a href="https://manbotservices.com">manbotservices.com</a></div></header>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>💪 Health &amp; Fitness</h1>
+      <p>Nutrition, medical reminders, and your workout — one collapsing skeleton, tap to expand. Runs locally on your device. Your data stays yours.</p>
+      <span class="price">$7.77/mo · first month FREE in Beta</span>
+    </div>
+    <img src="manbot-avatar.webp" alt="ManBot avatar">
+  </div>
+  <div class="stars">★ ★ ★ ★ ★</div>
+
+  <div class="tile">
+    <button class="acc-head" aria-expanded="true" data-acc="today">📅 This Week <span class="chev">▶</span></button>
+    <div class="acc-body open" id="acc-today">
+      <div class="week" id="weekStrip"></div>
+      <div class="stat"><span>Today</span><span id="todayLabel"></span></div>
+      <div class="stat"><span>Fitness streak</span><span id="streakLabel">0 days 🔥</span></div>
+      <div class="controls">
+        <button class="btn ghost small" id="expandAll">Expand all</button>
+        <button class="btn ghost small" id="collapseAll">Collapse all</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUTRITION -->
+  <div class="tile">
+    <button class="acc-head" aria-expanded="true" data-acc="nutrition">🥗 Nutrition<small>Sleep · Water · Meals · Grocery — goals &amp; progress</small><span class="chev">▶</span></button>
+    <div class="acc-body open" id="acc-nutrition"></div>
+  </div>
+
+  <!-- MEDICAL -->
+  <div class="tile">
+    <button class="acc-head" aria-expanded="false" data-acc="medical">🩺 Medical<small>Medications · Appointments · Doctor instructions</small><span class="chev">▶</span></button>
+    <div class="acc-body" id="acc-medical">
+      <div class="sub">
+        <button class="acc-head" aria-expanded="true" data-acc="meds">💊 Medications <span class="chev">▶</span></button>
+        <div class="acc-body open" id="acc-meds">
+          <div id="medList"></div>
+          <label for="medName">Medication name</label><input id="medName" placeholder="e.g. Vitamin D">
+          <div class="row"><div><label for="medDose">Dose</label><input id="medDose" placeholder="e.g. 1000 IU"></div>
+          <div><label for="medTime">Time</label><input id="medTime" type="time" value="08:00"></div></div>
+          <button class="btn" id="addMed">+ Add medication</button>
+          <div class="feedback" id="medFeedback"></div>
+        </div>
+      </div>
+      <div class="sub">
+        <button class="acc-head" aria-expanded="false" data-acc="appts">📆 Appointments <span class="chev">▶</span></button>
+        <div class="acc-body" id="acc-appts">
+          <div id="apptList"></div>
+          <label for="apptWho">Doctor / clinic</label><input id="apptWho" placeholder="e.g. Dr. Smith — checkup">
+          <div class="row"><div><label for="apptDate">Date</label><input id="apptDate" type="date"></div>
+          <div><label for="apptTime">Time</label><input id="apptTime" type="time" value="10:00"></div></div>
+          <button class="btn" id="addAppt">+ Add appointment</button>
+          <div class="feedback" id="apptFeedback"></div>
+        </div>
+      </div>
+      <div class="sub">
+        <button class="acc-head" aria-expanded="false" data-acc="doctor">📋 Doctor instructions <span class="chev">▶</span></button>
+        <div class="acc-body" id="acc-doctor">
+          <div id="doctorList"></div>
+          <label for="doctorText">Add instruction from your doctor</label>
+          <textarea id="doctorText" rows="3" placeholder="e.g. Low sodium, walk 20 min after dinner, recheck labs in 3 months"></textarea>
+          <button class="btn" id="addDoctor">+ Save instruction</button>
+          <div class="feedback" id="doctorFeedback"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FITNESS -->
+  <div class="tile">
+    <button class="acc-head" aria-expanded="false" data-acc="fitness">🏋️ Fitness<small>Cardio · Stretching · Weights · Agility — your exercises, your goals</small><span class="chev">▶</span></button>
+    <div class="acc-body" id="acc-fitness">
+      <div class="stat"><span>Weekly goal</span><span id="weekGoalLabel"></span></div>
+      <div class="bar"><i id="weekBar"></i></div>
+      <label for="weekGoal">Workouts per week goal</label>
+      <div class="row"><input id="weekGoal" type="number" min="1" max="14" value="4"><button class="btn gold" id="setWeekGoal" style="margin-top:0">Set goal</button></div>
+      <div class="feedback" id="weekGoalFeedback"></div>
+      <div id="exerciseList"></div>
+      <label for="exName">Exercise name</label><input id="exName" placeholder="e.g. Morning walk">
+      <div class="row">
+        <div><label for="exCat">Category</label><select id="exCat">
+          <option>Cardio</option><option>Stretching</option><option>Weights</option><option>Agility</option><option>Strength</option><option>Balance</option><option>Custom</option>
+        </select></div>
+        <div><label for="exGoal">Goal</label><input id="exGoal" placeholder="e.g. 30 min"></div>
+      </div>
+      <button class="btn" id="addExercise">+ Add exercise</button>
+      <div class="feedback" id="exFeedback"></div>
+    </div>
+  </div>
+
+  <div class="disclaimer">⚠️ <b>Straight talk:</b> Health &amp; Fitness is a reminder and tracker, not medical advice. It doesn't diagnose or treat anything. Follow your doctor's instructions — the Medical tab is where you keep them handy.</div>
+
+  <div class="tile">
+    <button class="acc-head" aria-expanded="false" data-acc="data">💾 Your data<small>Save / load — stays on your device</small><span class="chev">▶</span></button>
+    <div class="acc-body" id="acc-data">
+      <p style="color:var(--muted)">Everything saves automatically on this device. Save a backup file or load one back anytime.</p>
+      <div class="controls">
+        <button class="btn gold" id="saveBtn">Save backup</button>
+        <button class="btn ghost" id="loadBtn">Load backup</button>
+      </div>
+      <input type="file" id="loadFile" accept=".json,application/json" hidden>
+      <div class="feedback" id="dataFeedback"></div>
+      <a class="btn" style="display:block" href="mailto:aaron@manbotservices.com?subject=Start%20my%20free%20month%20—%20Health%20%26%20Fitness&body=Hi%20Aaron%2C%20start%20my%20free%20Beta%20month%20of%20Health%20%26%20Fitness%20(%240%20month%20one%2C%20then%20%247.77%2Fmo).%0AName%3A%0APhone%3A%0APromo%20code%20(if%20any)%3A">✉️ Start my free month — $7.77/mo after</a>
+    </div>
+  </div>
+
+  <div class="trust"><b>★ BUILT DIFFERENT ★</b>
+    <p>Private &amp; Secure · No Data Harvesting · No Data-Center Clouds · No Electric-Grid Spikes<br>Runs lean and local-minded, on your device.</p>
+  </div>
+  <footer>ManBot (Aaron Villa) · manbotservices.com<br>Health &amp; Fitness demo — sample data, edit freely.</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const today=new Date(); today.setHours(0,0,0,0);
+const iso=d=>d.toISOString().slice(0,10);
+const todayIso=iso(new Date());
+const fmt=d=>d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const NUTRI=[
+ {key:"sleep",icon:"😴",name:"Sleep",unit:"hours",goal:8,step:0.5,logLabel:"Hours slept last night"},
+ {key:"water",icon:"💧",name:"Water",unit:"glasses",goal:8,step:1,logLabel:"Glasses today"},
+ {key:"meal",icon:"🍽️",name:"Meals",unit:"healthy meals",goal:3,step:1,logLabel:"Healthy meals today"},
+ {key:"grocery",icon:"🛒",name:"Grocery",unit:"smart items",goal:10,step:1,logLabel:"Smart grocery items this week"}
+];
+let state;
+try{state=JSON.parse(localStorage.getItem("manbot_health_fitness")||"null")}catch(e){state=null}
+if(!state||typeof state!=="object")state=null;
+if(!state){
+  state={nutri:{},meds:[{name:"Vitamin D",dose:"1000 IU",time:"08:00",taken:{}}],
+    appts:[],doctor:[{text:"Walk 20 minutes after dinner. Recheck labs in 3 months.",date:todayIso}],
+    exercises:[{name:"Morning walk",cat:"Cardio",goal:"30 min",done:{}},
+               {name:"Full-body stretch",cat:"Stretching",goal:"10 min",done:{}},
+               {name:"Dumbbell press",cat:"Weights",goal:"3 sets × 10",done:{}}],
+    weekGoal:4};
+  NUTRI.forEach(n=>state.nutri[n.key]={goal:n.goal,log:{}});
+  const appt=new Date(today); appt.setDate(appt.getDate()+7);
+  state.appts.push({who:"Annual checkup",date:iso(appt),time:"10:00"});
+}
+NUTRI.forEach(n=>{if(!state.nutri[n.key])state.nutri[n.key]={goal:n.goal,log:{}}});
+function persist(){try{localStorage.setItem("manbot_health_fitness",JSON.stringify(state))}catch(e){}}
+function feedback(id,msg,ok){const el=$(id);el.textContent=msg;el.className="feedback "+(ok?"ok":"err")}
+
+/* collapsing skeleton */
+document.addEventListener("click",e=>{
+  const head=e.target.closest("[data-acc]"); if(!head)return;
+  const body=$("acc-"+head.dataset.acc); if(!body)return;
+  const open=body.classList.toggle("open");
+  head.setAttribute("aria-expanded",open);
+});
+function setAll(open){document.querySelectorAll(".acc-body").forEach(b=>b.classList.toggle("open",open));
+  document.querySelectorAll("[data-acc]").forEach(h=>h.setAttribute("aria-expanded",open))}
+$("expandAll").onclick=()=>setAll(true);
+$("collapseAll").onclick=()=>setAll(false);
+
+/* week strip, chronological Mon–Sun */
+(function(){
+  const monday=new Date(today); const dow=(today.getDay()+6)%7; monday.setDate(today.getDate()-dow);
+  $("weekStrip").innerHTML=Array.from({length:7},(_,i)=>{
+    const d=new Date(monday); d.setDate(monday.getDate()+i);
+    return `<div class="day${iso(d)===todayIso?" today":""}">${d.toLocaleDateString(undefined,{weekday:"narrow"})}<b>${d.getDate()}</b>${d.toLocaleDateString(undefined,{month:"short"})}</div>`;
+  }).join("");
+  $("todayLabel").textContent=fmt(today);
+})();
+
+/* nutrition */
+function renderNutri(){
+  $("acc-nutrition").innerHTML=NUTRI.map((n,i)=>{
+    const s=state.nutri[n.key], val=s.log[todayIso]||0;
+    const pct=s.goal>0?Math.min(100,Math.round(val/s.goal*100)):0;
+    const hist=Object.keys(s.log).sort().slice(-5).map(d=>`<div>${fmt(new Date(d+"T12:00"))} — ${s.log[d]} ${n.unit}</div>`).join("");
+    return `<div class="sub">
+      <button class="acc-head" aria-expanded="${i===0}" data-acc="nutri-${n.key}">${n.icon} ${n.name}<small>${val} / ${s.goal} ${n.unit} · ${pct}%</small><span class="chev">▶</span></button>
+      <div class="acc-body${i===0?" open":""}" id="acc-nutri-${n.key}">
+        <div class="stat"><span>Progress</span><span>${pct}%</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <label for="goal-${n.key}">Daily goal (${n.unit})</label>
+        <div class="row"><input id="goal-${n.key}" type="number" min="0" step="${n.step}" value="${s.goal}">
+        <button class="btn gold" style="margin-top:0" data-goal="${n.key}">Set goal</button></div>
+        <label for="log-${n.key}">${n.logLabel}</label>
+        <div class="row"><input id="log-${n.key}" type="number" min="0" step="${n.step}" value="${val||""}" placeholder="0">
+        <button class="btn" style="margin-top:0" data-log="${n.key}">Log today</button></div>
+        <div class="feedback" id="fb-${n.key}"></div>
+        ${hist?`<div class="log"><b style="color:var(--gold)">Recent days</b>${hist}</div>`:""}
+      </div></div>`;
+  }).join("");
+  document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.goal, inp=$("goal-"+k), v=parseFloat(inp.value);
+    if(!(v>0)){inp.classList.add("invalid");inp.focus();feedback("fb-"+k,"Enter a goal above zero.",false);return}
+    state.nutri[k].goal=v;persist();renderNutri();feedback("fb-"+k,"✓ Goal set to "+v+".",true);
+  });
+  document.querySelectorAll("[data-log]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.log, inp=$("log-"+k), v=parseFloat(inp.value);
+    if(isNaN(v)||v<0){inp.classList.add("invalid");inp.focus();feedback("fb-"+k,"Enter today's amount (0 or more).",false);return}
+    state.nutri[k].log[todayIso]=v;persist();renderNutri();
+    const pct=Math.min(100,Math.round(v/state.nutri[k].goal*100));
+    feedback("fb-"+k,"✓ Logged "+v+" — "+pct+"% of goal.",true);
+  });
+}
+
+/* medical */
+function renderMeds(){
+  $("medList").innerHTML=state.meds.length?state.meds.map((m,i)=>{
+    const taken=!!(m.taken&&m.taken[todayIso]);
+    return `<div class="item${taken?" done":""}"><div><b>${esc(m.name)}</b><small>${esc(m.dose||"")} · ${esc(m.time||"")}${taken?" · taken today ✓":""}</small></div>
+    <button class="check${taken?" on":""}" data-med="${i}" aria-label="Mark taken">${taken?"✓":"○"}</button>
+    <button class="del" data-delmed="${i}" aria-label="Remove">✕</button></div>`;
+  }).join(""):'<p style="color:var(--muted)">No medications yet — add your first below.</p>';
+  document.querySelectorAll("[data-med]").forEach(b=>b.onclick=()=>{
+    const m=state.meds[+b.dataset.med]; m.taken=m.taken||{};
+    if(m.taken[todayIso])delete m.taken[todayIso]; else m.taken[todayIso]=true;
+    persist();renderMeds();feedback("medFeedback",m.taken[todayIso]?"✓ "+m.name+" marked taken today.":"○ "+m.name+" unmarked.",true);
+  });
+  document.querySelectorAll("[data-delmed]").forEach(b=>b.onclick=()=>{
+    const m=state.meds.splice(+b.dataset.delmed,1)[0];persist();renderMeds();
+    feedback("medFeedback","Removed "+m.name+".",true);
+  });
+}
+$("addMed").onclick=()=>{
+  const name=$("medName").value.trim();
+  if(!name){$("medName").classList.add("invalid");$("medName").focus();feedback("medFeedback","Medication name is required.",false);return}
+  $("medName").classList.remove("invalid");
+  state.meds.push({name,dose:$("medDose").value.trim(),time:$("medTime").value,taken:{}});
+  state.meds.sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  persist();renderMeds();$("medName").value="";$("medDose").value="";
+  feedback("medFeedback","✓ "+name+" added.",true);
+};
+function renderAppts(){
+  const sorted=[...state.appts].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $("apptList").innerHTML=sorted.length?sorted.map(a=>{
+    const i=state.appts.indexOf(a);
+    return `<div class="item"><div><b>${esc(a.who)}</b><small>${fmt(new Date(a.date+"T12:00"))} · ${esc(a.time||"")}</small></div>
+    <button class="del" data-delappt="${i}" aria-label="Remove">✕</button></div>`;
+  }).join(""):'<p style="color:var(--muted)">No appointments yet — add your next one below.</p>';
+  document.querySelectorAll("[data-delappt]").forEach(b=>b.onclick=()=>{
+    const a=state.appts.splice(+b.dataset.delappt,1)[0];persist();renderAppts();
+    feedback("apptFeedback","Removed "+a.who+".",true);
+  });
+}
+$("addAppt").onclick=()=>{
+  const who=$("apptWho").value.trim(), date=$("apptDate").value;
+  if(!who){$("apptWho").classList.add("invalid");$("apptWho").focus();feedback("apptFeedback","Doctor / clinic is required.",false);return}
+  if(!date){$("apptDate").classList.add("invalid");$("apptDate").focus();feedback("apptFeedback","Pick a date.",false);return}
+  $("apptWho").classList.remove("invalid");$("apptDate").classList.remove("invalid");
+  state.appts.push({who,date,time:$("apptTime").value});persist();renderAppts();
+  $("apptWho").value="";feedback("apptFeedback","✓ "+who+" on "+fmt(new Date(date+"T12:00"))+" added.",true);
+};
+function renderDoctor(){
+  $("doctorList").innerHTML=state.doctor.length?state.doctor.map((d,i)=>
+    `<div class="item"><div><b>${esc(d.text)}</b><small>Added ${fmt(new Date(d.date+"T12:00"))}</small></div>
+    <button class="del" data-deldoctor="${i}" aria-label="Remove">✕</button></div>`).join("")
+    :'<p style="color:var(--muted)">No doctor instructions saved yet.</p>';
+  document.querySelectorAll("[data-deldoctor]").forEach(b=>b.onclick=()=>{
+    state.doctor.splice(+b.dataset.deldoctor,1);persist();renderDoctor();
+    feedback("doctorFeedback","Instruction removed.",true);
+  });
+}
+$("addDoctor").onclick=()=>{
+  const text=$("doctorText").value.trim();
+  if(!text){$("doctorText").classList.add("invalid");$("doctorText").focus();feedback("doctorFeedback","Type the instruction first.",false);return}
+  $("doctorText").classList.remove("invalid");
+  state.doctor.push({text,date:todayIso});persist();renderDoctor();$("doctorText").value="";
+  feedback("doctorFeedback","✓ Instruction saved.",true);
+};
+
+/* fitness */
+function streak(){
+  const days=new Set();
+  state.exercises.forEach(e=>Object.keys(e.done||{}).forEach(d=>days.add(d)));
+  let n=0; const d=new Date(today);
+  if(!days.has(iso(d)))d.setDate(d.getDate()-1);
+  while(days.has(iso(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function renderFitness(){
+  const monday=new Date(today); monday.setDate(today.getDate()-((today.getDay()+6)%7));
+  const weekDays=new Set(Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return iso(d)}));
+  const doneDays=new Set();
+  state.exercises.forEach(e=>Object.keys(e.done||{}).forEach(d=>{if(weekDays.has(d))doneDays.add(d)}));
+  const pct=state.weekGoal>0?Math.min(100,Math.round(doneDays.size/state.weekGoal*100)):0;
+  $("weekGoalLabel").textContent=doneDays.size+" / "+state.weekGoal+" days · "+pct+"%";
+  $("weekBar").style.width=pct+"%";
+  $("weekGoal").value=state.weekGoal;
+  $("streakLabel").textContent=streak()+" day"+(streak()===1?"":"s")+" 🔥";
+  $("exerciseList").innerHTML=state.exercises.length?state.exercises.map((e,i)=>{
+    const done=!!(e.done&&e.done[todayIso]);
+    return `<div class="item${done?" done":""}"><div><b>${esc(e.name)}</b><small>${esc(e.cat)} · goal ${esc(e.goal||"—")}${done?" · done today ✓":""}</small></div>
+    <button class="check${done?" on":""}" data-ex="${i}" aria-label="Check off">${done?"✓":"○"}</button>
+    <button class="del" data-delex="${i}" aria-label="Remove">✕</button></div>`;
+  }).join(""):'<p style="color:var(--muted)">No exercises yet — add your first below.</p>';
+  document.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{
+    const e=state.exercises[+b.dataset.ex]; e.done=e.done||{};
+    if(e.done[todayIso])delete e.done[todayIso]; else e.done[todayIso]=true;
+    persist();renderFitness();
+    feedback("exFeedback",e.done[todayIso]?"✓ "+e.name+" done — streak "+streak()+" day(s) 🔥":"○ "+e.name+" unchecked.",true);
+  });
+  document.querySelectorAll("[data-delex]").forEach(b=>b.onclick=()=>{
+    const e=state.exercises.splice(+b.dataset.delex,1)[0];persist();renderFitness();
+    feedback("exFeedback","Removed "+e.name+".",true);
+  });
+}
+$("setWeekGoal").onclick=()=>{
+  const v=parseInt($("weekGoal").value,10);
+  if(!(v>=1&&v<=14)){$("weekGoal").classList.add("invalid");$("weekGoal").focus();feedback("weekGoalFeedback","Goal must be 1–14 days.",false);return}
+  $("weekGoal").classList.remove("invalid");state.weekGoal=v;persist();renderFitness();
+  feedback("weekGoalFeedback","✓ Weekly goal set to "+v+" days.",true);
+};
+$("addExercise").onclick=()=>{
+  const name=$("exName").value.trim();
+  if(!name){$("exName").classList.add("invalid");$("exName").focus();feedback("exFeedback","Exercise name is required.",false);return}
+  $("exName").classList.remove("invalid");
+  state.exercises.push({name,cat:$("exCat").value,goal:$("exGoal").value.trim(),done:{}});
+  persist();renderFitness();$("exName").value="";$("exGoal").value="";
+  feedback("exFeedback","✓ "+name+" added under "+$("exCat").value+".",true);
+};
+
+/* save / load */
+$("saveBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="manbot-health-fitness-backup.json";a.click();URL.revokeObjectURL(a.href);
+  feedback("dataFeedback","✓ Backup saved to your device.",true);
+};
+$("loadBtn").onclick=()=>$("loadFile").click();
+$("loadFile").onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  f.text().then(t=>{
+    let data; try{data=JSON.parse(t)}catch(err){feedback("dataFeedback","That file isn't a valid backup — nothing changed.",false);return}
+    if(!data||typeof data!=="object"||!data.nutri||!Array.isArray(data.meds)||!Array.isArray(data.exercises)){
+      feedback("dataFeedback","That file isn't a Health & Fitness backup — nothing changed.",false);return}
+    state=data;NUTRI.forEach(n=>{if(!state.nutri[n.key])state.nutri[n.key]={goal:n.goal,log:{}}});
+    state.appts=state.appts||[];state.doctor=state.doctor||[];state.weekGoal=state.weekGoal||4;
+    persist();renderAll();feedback("dataFeedback","✓ Backup loaded.",true);
+  }).catch(()=>feedback("dataFeedback","Couldn't read that file — nothing changed.",false));
+  e.target.value="";
+};
+
+function renderAll(){renderNutri();renderMeds();renderAppts();renderDoctor();renderFitness()}
+renderAll();
+</script>
+</body>
+</html>
